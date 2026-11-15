@@ -5,175 +5,352 @@
    ===================================================== */
 
 
-/* 1. BUSINESS CONFIGURATION
------------------------------------------------------ */
-
-// Replace these sample values with the actual details.
+/* =====================================================
+   1. BUSINESS CONFIGURATION
+   ===================================================== */
 
 const business = {
-    whatsapp: "919535620310",
-    phone: "+91 9535620310",
+    whatsapp: "917676673711",
+    phone: "+91 7676673711",
+
     instagram: "https://www.instagram.com/kiranarkphotography?psln=ZGo1bW5mbDY2OHc5",
+
     facebook: "https://www.facebook.com/kiran.17.07/",
+
     youtube: "https://www.youtube.com/@kiranARK.photography"
 };
 
 
-/* 2. MOBILE NAVIGATION
------------------------------------------------------ */
+/* =====================================================
+   2. MOBILE NAVIGATION
+   ===================================================== */
 
 const menuToggle = document.getElementById("menuToggle");
 const navigation = document.getElementById("navigation");
-const navLinks = document.querySelectorAll(".nav-link");
 
+// Select every link inside the navigation.
+const navLinks = navigation
+    ? navigation.querySelectorAll("a")
+    : [];
+
+// Close the mobile navigation.
 function closeMenu() {
+
+    if (!menuToggle || !navigation) return;
+
     navigation.classList.remove("active");
     menuToggle.classList.remove("active");
+
     document.body.classList.remove("menu-open");
+
     menuToggle.setAttribute("aria-expanded", "false");
 }
 
-menuToggle.addEventListener("click", () => {
 
-    const isOpen = navigation.classList.toggle("active");
+// Set up mobile navigation.
+if (menuToggle && navigation) {
 
-    menuToggle.classList.toggle("active", isOpen);
-    document.body.classList.toggle("menu-open", isOpen);
+    // Toggle menu when burger button is clicked.
+    menuToggle.addEventListener("click", function (event) {
 
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+        event.stopPropagation();
 
-});
+        const isOpen = !navigation.classList.contains("active");
 
-navLinks.forEach(link => {
+        navigation.classList.toggle("active", isOpen);
+        menuToggle.classList.toggle("active", isOpen);
 
-    link.addEventListener("click", () => {
-        closeMenu();
+        document.body.classList.toggle("menu-open", isOpen);
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
     });
 
-});
+
+    // Close menu when any navigation link is clicked.
+    navLinks.forEach(link => {
+
+        link.addEventListener("click", function () {
+
+            closeMenu();
+
+        });
+
+    });
 
 
-/* 3. COPYRIGHT YEAR
------------------------------------------------------ */
+    // Close menu when clicking outside.
+    document.addEventListener("click", function (event) {
+
+        if (
+            navigation.classList.contains("active") &&
+            !navigation.contains(event.target) &&
+            !menuToggle.contains(event.target)
+        ) {
+
+            closeMenu();
+
+        }
+
+    });
+
+
+    // Close menu when switching to desktop.
+    window.addEventListener("resize", function () {
+
+        if (window.innerWidth > 768) {
+
+            closeMenu();
+
+        }
+
+    });
+
+}
+
+
+/* =====================================================
+   3. COPYRIGHT YEAR
+   ===================================================== */
 
 const currentYear = document.getElementById("currentYear");
 
-currentYear.textContent = new Date().getFullYear();
+if (currentYear) {
+
+    currentYear.textContent = new Date().getFullYear();
+
+}
 
 
-/* 4. WHATSAPP ENQUIRY
------------------------------------------------------ */
+/* =====================================================
+   4. WHATSAPP ENQUIRY
+   ===================================================== */
 
 const whatsappButton = document.getElementById("whatsappButton");
 
 const enquiryMessage =
     "Hello Kiranark Photography! I would like to enquire about your photography services. Please share more details.";
 
-whatsappButton.href =
-    "https://wa.me/" +
-    business.whatsapp +
-    "?text=" +
-    encodeURIComponent(enquiryMessage);
+if (whatsappButton) {
 
-whatsappButton.target = "_blank";
-whatsappButton.rel = "noopener";
+    whatsappButton.href =
+        "https://wa.me/" +
+        business.whatsapp +
+        "?text=" +
+        encodeURIComponent(enquiryMessage);
 
+    whatsappButton.target = "_blank";
 
-/* 5. SOCIAL MEDIA LINKS
------------------------------------------------------ */
+    whatsappButton.rel = "noopener noreferrer";
 
-document.getElementById("instagramLink").href = business.instagram;
-
-document.getElementById("facebookLink").href = business.facebook;
-
-const youtubeLink = document.getElementById("youtubeLink");
-
-if (youtubeLink) {
-    youtubeLink.href = business.youtube;
 }
 
 
-/* 6. SCROLL REVEAL ANIMATION
------------------------------------------------------ */
+/* =====================================================
+   5. SOCIAL MEDIA LINKS
+   ===================================================== */
 
+// Instagram
+const instagramLink = document.getElementById("instagramLink");
+
+if (instagramLink) {
+
+    instagramLink.href = business.instagram;
+
+    instagramLink.target = "_blank";
+
+    instagramLink.rel = "noopener noreferrer";
+
+}
+
+
+// Facebook
+const facebookLink = document.getElementById("facebookLink");
+
+if (facebookLink) {
+
+    facebookLink.href = business.facebook;
+
+    facebookLink.target = "_blank";
+
+    facebookLink.rel = "noopener noreferrer";
+
+}
+
+
+// YouTube
+const youtubeLink = document.getElementById("youtubeLink");
+
+if (youtubeLink) {
+
+    youtubeLink.href = business.youtube;
+
+    youtubeLink.target = "_blank";
+
+    youtubeLink.rel = "noopener noreferrer";
+
+}
+
+
+/* =====================================================
+   6. SCROLL REVEAL ANIMATION
+   ===================================================== */
+
+// Elements that animate when entering the viewport.
 const revealElements = document.querySelectorAll(
-    ".intro-content, .section-heading, .portfolio-item, " +
-    ".service-card, .why-heading, .why-point, .contact-content"
+    ".intro-content, " +
+    ".section-heading, " +
+    ".portfolio-item, " +
+    ".service-card, " +
+    ".why-heading, " +
+    ".why-point, " +
+    ".contact-content"
 );
 
+
+// Add reveal class.
 revealElements.forEach(element => {
+
     element.classList.add("reveal");
-});
 
-const observer = new IntersectionObserver((entries, observer) => {
-
-    entries.forEach(entry => {
-
-        if (entry.isIntersecting) {
-
-            entry.target.classList.add("visible");
-
-            observer.unobserve(entry.target);
-
-        }
-
-    });
-
-}, {
-    threshold: 0.12
-});
-
-revealElements.forEach(element => {
-    observer.observe(element);
 });
 
 
-/* 7. ACTIVE NAVIGATION
------------------------------------------------------ */
+// Animate elements when visible.
+if ("IntersectionObserver" in window) {
 
-const sections = document.querySelectorAll("main section[id]");
+    const observer = new IntersectionObserver(
 
-const sectionObserver = new IntersectionObserver(entries => {
+        (entries, observer) => {
 
-    entries.forEach(entry => {
+            entries.forEach(entry => {
 
-        if (entry.isIntersecting) {
+                if (entry.isIntersecting) {
 
-            navLinks.forEach(link => {
+                    entry.target.classList.add("visible");
 
-                link.classList.toggle(
-                    "active",
-                    link.getAttribute("href") === "#" + entry.target.id
-                );
+                    observer.unobserve(entry.target);
+
+                }
 
             });
 
+        },
+
+        {
+            threshold: 0.12
+        }
+
+    );
+
+    revealElements.forEach(element => {
+
+        observer.observe(element);
+
+    });
+
+} else {
+
+    // Fallback for older browsers.
+    revealElements.forEach(element => {
+
+        element.classList.add("visible");
+
+    });
+
+}
+
+
+/* =====================================================
+   7. ACTIVE NAVIGATION
+   ===================================================== */
+
+// Highlight navigation link based on visible section.
+const sections = document.querySelectorAll("main section[id]");
+
+if ("IntersectionObserver" in window) {
+
+    const sectionObserver = new IntersectionObserver(
+
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    navLinks.forEach(link => {
+
+                        const targetSection =
+                            link.getAttribute("href");
+
+                        // Only highlight links pointing to page sections.
+                        if (targetSection && targetSection.startsWith("#")) {
+
+                            link.classList.toggle(
+                                "active",
+                                targetSection === "#" + entry.target.id
+                            );
+
+                        }
+
+                    });
+
+                }
+
+            });
+
+        },
+
+        {
+            rootMargin: "-30% 0px -60% 0px"
+        }
+
+    );
+
+    sections.forEach(section => {
+
+        sectionObserver.observe(section);
+
+    });
+
+}
+
+
+/* =====================================================
+   8. HEADER SCROLL EFFECT
+   ===================================================== */
+
+const header = document.getElementById("header");
+
+if (header) {
+
+    window.addEventListener("scroll", function () {
+
+        if (window.scrollY > 50) {
+
+            header.classList.add("scrolled");
+
+        } else {
+
+            header.classList.remove("scrolled");
+
         }
 
     });
 
-}, {
-    rootMargin: "-30% 0px -60% 0px"
-});
-
-sections.forEach(section => {
-    sectionObserver.observe(section);
-});
+}
 
 
-/* 8. HEADER SCROLL EFFECT
------------------------------------------------------ */
+/* =====================================================
+   9. PHONE NUMBER LINKS
+   ===================================================== */
 
-const header = document.getElementById("header");
+// Automatically update all contact phone links.
+document.querySelectorAll(".contact-phone").forEach(link => {
 
-window.addEventListener("scroll", () => {
-
-    if (window.scrollY > 50) {
-        header.classList.add("scrolled");
-    } else {
-        header.classList.remove("scrolled");
-    }
+    link.href = "tel:" + business.phone.replace(/\s+/g, "");
 
 });
-
-
