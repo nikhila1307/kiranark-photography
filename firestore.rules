@@ -1,0 +1,212 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/administrators/$(request.auth.uid))
+        && get(/databases/$(database)/documents/administrators/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isPublished() {
+      return resource.data.status == 'Published';
+    }
+
+    function isActive() {
+      return resource.data.status == 'Active';
+    }
+
+    function validPublicEnquiry() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'phone',
+          'eventType',
+          'eventDate',
+          'venue',
+          'photographyRequirements',
+          'additionalMessage',
+          'packageName',
+          'company',
+          'notes',
+          'followUpDate',
+          'status',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'phone',
+          'eventType',
+          'eventDate',
+          'venue',
+          'photographyRequirements',
+          'additionalMessage',
+          'packageName',
+          'company',
+          'notes',
+          'followUpDate',
+          'status',
+          'source',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 120
+        && data.name.matches('.*[^ ].*')
+        && data.email is string
+        && data.email.size() <= 254
+        && data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && data.phone is string
+        && data.phone.size() <= 40
+        && data.phone.matches('^[+]?[(]?([0-9][() .-]*){7,15}$')
+        && data.eventType in [
+          'Wedding',
+          'Pre-Wedding',
+          'Engagement',
+          'Reception',
+          'Maternity',
+          'Birthday',
+          'Other'
+        ]
+        && data.eventDate is string
+        && data.eventDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.venue is string
+        && data.venue.size() > 0
+        && data.venue.size() <= 200
+        && data.venue.matches('.*[^ ].*')
+        && data.photographyRequirements is string
+        && data.photographyRequirements.size() > 0
+        && data.photographyRequirements.size() <= 1000
+        && data.photographyRequirements.matches('.*[^ ].*')
+        && data.additionalMessage is string
+        && data.additionalMessage.size() <= 2000
+        && data.packageName is string
+        && data.packageName.size() <= 120
+        && data.company == ''
+        && data.notes == ''
+        && data.followUpDate == ''
+        && data.status == 'New'
+        && data.source == 'website'
+        && (
+          !exists(/databases/$(database)/documents/websiteContent/publicSettings)
+          || get(/databases/$(database)/documents/websiteContent/publicSettings).data.publicEnquiryEnabled == true
+        )
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    match /administrators/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /websiteContent/{docId} {
+      allow read: if docId == 'settings'
+        || docId == 'publicSettings'
+        || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /websiteStories/{storyId} {
+      allow read: if isPublished() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /films/{filmId} {
+      allow read: if isPublished() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if isActive() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow read: if isActive() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /photographyCategories/{categoryId} {
+      allow read: if isPublished() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /photographyGalleries/{galleryId} {
+      allow read: if isPublished() || isAdmin();
+      allow write: if isAdmin();
+
+      match /photos/{photoId} {
+        allow read: if isAdmin()
+          || get(/databases/$(database)/documents/photographyGalleries/$(galleryId)).data.status == 'Published';
+        allow write: if isAdmin();
+      }
+    }
+
+    match /enquiries/{enquiryId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || validPublicEnquiry();
+    }
+
+    match /albums/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bookings/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /clients/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /contracts/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /expenses/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /invoiceCounters/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /invoicePayments/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /invoices/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /payments/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /projects/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /reminderActions/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /tasks/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /teamMembers/{documentId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

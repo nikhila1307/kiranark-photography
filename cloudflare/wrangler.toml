@@ -1,0 +1,15 @@
+name = "kiranark-enquiry-api"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "ENQUIRY_RATE_LIMITER"
+class_name = "EnquiryRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["EnquiryRateLimiter"]
+
+[vars]
+FIREBASE_PROJECT_ID = "kiranark-photography"
+ALLOWED_ORIGINS = "https://kiranark-photography.web.app"

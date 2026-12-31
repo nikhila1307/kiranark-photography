@@ -1,0 +1,351 @@
+
+/* =========================================
+   KIRANARK — CINEMATIC INTRO LOADER
+========================================= */
+
+.atelier-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #171a18;
+  color: #f3f0e8;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 1.4s cubic-bezier(0.77, 0, 0.18, 1),
+    visibility 1.4s;
+}
+
+.atelier-intro.intro-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* BACKGROUND SCENES */
+
+.atelier-scenes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: #171a18;
+}
+
+.atelier-scene {
+  position: absolute;
+  inset: 0;
+  background-position: center 28%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 2s ease,
+    transform 7s cubic-bezier(0.2, 0.6, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.atelier-scene.scene-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* CINEMATIC OVERLAYS */
+
+.atelier-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(12, 14, 12, 0.32) 0%,
+      rgba(12, 14, 12, 0.08) 35%,
+      rgba(12, 14, 12, 0.42) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(12, 14, 12, 0.28),
+      transparent 70%
+    );
+}
+
+.atelier-texture {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+/* CENTRAL BRAND IDENTITY */
+
+.atelier-identity {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90%, 760px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: atelier-identity-enter 1.8s ease both;
+}
+
+.atelier-mark {
+  width: clamp(55px, 7vw, 82px);
+  height: clamp(55px, 7vw, 82px);
+  margin-bottom: 30px;
+  color: #d1b58d;
+  animation: atelier-mark-enter 2s ease both;
+}
+
+.atelier-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.atelier-mark img {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  object-fit: contain;
+}
+
+.atelier-word {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 0.8vw, 9px);
+  margin: 0;
+  color: #f3f0e8;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: var(--brand-size, clamp(2.6rem, 9vw, 6.5rem));
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-shadow: 0 3px 30px rgba(0, 0, 0, 0.2);
+}
+
+.atelier-word span {
+  display: inline-block;
+  opacity: 0;
+  animation: atelier-letter-enter 0.9s ease forwards;
+  animation-delay: calc(0.12s + var(--letter-index) * 0.11s);
+}
+
+.atelier-descriptor {
+  margin-top: 24px;
+  color: rgba(243, 240, 232, 0.78);
+  font-family: "Outfit", Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  opacity: 0;
+  animation: atelier-fade-up 1.2s ease 1.2s forwards;
+}
+
+.atelier-descriptor span {
+  padding: 0 5px;
+  color: #c4a47b;
+}
+
+/* ENTER BUTTON */
+
+.atelier-enter {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  z-index: 3;
+  transform: translate(-50%, 15px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease,
+    visibility 0.8s;
+}
+
+.atelier-enter.enter-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.atelier-enter button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 130px;
+  padding: 15px 23px;
+  border: 1px solid rgba(243, 240, 232, 0.45);
+  background: rgba(23, 26, 24, 0.12);
+  color: #f3f0e8;
+  font-family: "Outfit", Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.atelier-enter button:hover {
+  border-color: #d1b58d;
+  background: #f3f0e8;
+  color: #171a18;
+}
+
+.enter-arrow {
+  display: inline-block;
+  font-size: 15px;
+  transition: transform 0.4s ease;
+}
+
+.atelier-enter button:hover .enter-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* BOTTOM PROGRESS LINE */
+
+.atelier-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 4;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(243, 240, 232, 0.12);
+}
+
+.atelier-line-fill {
+  width: 0;
+  height: 100%;
+  background: #c4a47b;
+  animation: atelier-progress 9s linear forwards;
+}
+
+/* ANIMATIONS */
+
+@keyframes atelier-identity-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes atelier-mark-enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes atelier-letter-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes atelier-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atelier-progress {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+  .atelier-scene {
+    background-position: center 38%;
+  }
+
+  .atelier-mark {
+    margin-bottom: 24px;
+  }
+
+  .atelier-word {
+    letter-spacing: 0.12em;
+  }
+
+  .atelier-descriptor {
+    margin-top: 18px;
+    font-size: 7px;
+    letter-spacing: 0.3em;
+  }
+
+  .atelier-enter {
+    bottom: 15%;
+  }
+
+  .atelier-enter button {
+    min-width: 120px;
+    padding: 14px 20px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .atelier-scene {
+    background-position: center 22%;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-scene,
+  .atelier-word span,
+  .atelier-identity,
+  .atelier-mark,
+  .atelier-descriptor,
+  .atelier-line-fill {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
